@@ -19,8 +19,9 @@ import Data.Default  ( Default )
 
 -- log-plus ----------------------------
 
-import Log           ( CSOpt( FullCallStack ), Log, logIOT, logToStderr )
-import Log.LogEntry  ( LogEntry, logEntry )
+import LogPlus                  ( Log, logIOT, logToStderr )
+import LogPlus.CallStackOption  ( CallStackOption( FullCallStack ) )
+import LogPlus.LogEntry         ( LogEntry, logEntry )
 
 -- logging-effect ----------------------
 

@@ -13,8 +13,8 @@ import Data.Function.Unicode  ( (∘) )
 
 -- log-plus ----------------------------
 
-import Log.LogEntry       ( attrs )
-import Log.LogRenderOpts  ( LogR )
+import LogPlus.LogEntry       ( attrs )
+import LogPlus.LogRenderOpts  ( LogR )
 
 -- more-unicode ------------------------
 

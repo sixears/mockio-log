@@ -32,26 +32,25 @@ module MockIO.Log
 
 import Base1T
 
--- base --------------------------------
-
-import Data.Foldable ( Foldable )
-
 -- exceptions --------------------------
 
 import Control.Monad.Catch ( MonadMask )
 
 -- log-plus ----------------------------
 
-import Log ( CSOpt(NoCallStack), Log, ToDoc_(toDoc_), logIO, logToStderr )
+import LogPlus                 ( Log, logIO, logToStderr )
+import LogPlus.CallStackOption ( CallStackOption(NoCallStack) )
+import LogPlus.ToDoc_          ( ToDoc_( toDoc_ ) )
 
 -- logging-effect ----------------------
 
 import Control.Monad.Log ( LoggingT, MonadLog,
-                           Severity(Alert, Critical, Debug, Emergency, Error, Informational, Notice, Warning) )
+                           Severity( Alert, Critical, Debug, Emergency, Error
+                                   , Informational, Notice, Warning) )
 
 -- monadio-error -----------------------
 
-import MonadError.IO.Error ( IOError )
+import MonadError.IO.IOError  ( IOError )
 
 -- prettyprinter -----------------------
 
@@ -143,7 +142,7 @@ mkIOLME ∷ ∀ ω τ μ α ε .
 mkIOLME sv ioc lg mock_value io mck =
   let plog l DoMock = parens (toDoc_ l)
       plog l NoMock = toDoc_ l
-      whenLeft h x = case x of 𝕷 e → h e; 𝕽 _ → return ()
+      whenLeft h x = case x of 𝓛 e → h e; 𝓡 _ → return ()
       logExcept e = logIO sv (def & ioClass ⊢ Except) (toText e)
       do' ∷ Monad η ⇒ (β → η ()) → η β → η β
       do' f r = do { r ≫ f; r }
@@ -163,10 +162,10 @@ pp DoMock t = "(" ⊕ t ⊕ ")"
 logResult ∷ (MonadIO μ, MonadLog (Log ω) μ, Printable ε, MonadError ε μ,
              Foldable φ) ⇒
             Severity → ω → DoMock → 𝕋 → 𝕄 (α → φ 𝕋) → 𝔼 ε α → μ α
-logResult _   _ _   _   𝕹     (𝕽 r) = return r
-logResult sev w mck msg _     (𝕷 e) =
+logResult _   _ _   _   𝓝     (𝓡 r) = return r
+logResult sev w mck msg _     (𝓛 e) =
   logIO sev w (pp mck $ [fmtT|%t FAILED: %T|] msg e) ⪼ throwError e
-logResult sev w mck msg (𝕵 v) (𝕽 r) =
+logResult sev w mck msg (𝓙 v) (𝓡 r) =
   forM_ (v r) (\ t → logIO sev w (pp mck $ [fmtT|%t: %t|] msg t)) ⪼ return r
 
 ----------------------------------------
@@ -178,7 +177,7 @@ mkIOLMER ∷ (MonadIO μ, Printable ε, MonadError ε μ, HasCallStack,
            Severity → IOClass → 𝕋 → 𝕄 (α → [𝕋]) → α → ExceptT ε IO α → DoMock
          → μ α
 mkIOLMER sev ioclass msg valmsg mock_value io mck = do
-  result ← mkIOL sev ioclass msg (𝕽 mock_value) (ѥ io) mck
+  result ← mkIOL sev ioclass msg (𝓡 mock_value) (ѥ io) mck
   logResult sev (def & ioClass ⊢ ioclass & doMock ⊢ mck) mck msg valmsg result
 
 ----------------------------------------
